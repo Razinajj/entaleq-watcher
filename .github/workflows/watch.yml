@@ -2,9 +2,9 @@ name: Entaleq watcher
 
 on:
   schedule:
-    # Every 5 minutes, weekends only (Germany time). GitHub cron uses UTC.
-    - cron: "*/5 22-23 * * 5"
-    - cron: "*/5 * * * 6,0"
+    # Every 5 minutes, Friday to Monday (Germany time). GitHub cron uses UTC.
+    - cron: "*/5 22-23 * * 4"
+    - cron: "*/5 * * * 5,6,0,1"
   workflow_dispatch:
 
 permissions:
