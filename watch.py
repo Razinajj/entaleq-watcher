@@ -29,7 +29,7 @@ def fetch_events():
         },
     )
     with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)["events"]
+        return [e for e in json.load(r)["events"] if "طحنحكي" in "".join(e.get("title", "").split())]
 
 
 def fmt(ms):
