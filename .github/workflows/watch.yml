@@ -1,11 +1,18 @@
 name: Entaleq watcher
 
+# watch.py checks every 2 minutes inside one long run (up to ~6 hours).
+# These schedules just make sure a new run is waiting when the last one ends.
+# GitHub cron uses UTC; watch.py itself limits checks to Friday-Monday, Germany time.
 on:
   schedule:
-    # Every 5 minutes, Friday to Monday (Germany time). GitHub cron uses UTC.
-    - cron: "*/5 22-23 * * 4"
-    - cron: "*/5 * * * 5,6,0,1"
+    - cron: "*/30 22-23 * * 4"
+    - cron: "*/30 * * * 5,6,0,1"
   workflow_dispatch:
+    inputs:
+      test_push:
+        description: "Send a test notification to my phone"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -17,7 +24,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 
@@ -25,16 +32,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check appointments
+      - name: Watch appointments (every 2 minutes)
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python watch.py
-
-      - name: Save state
+          TEST_PUSH: ${{ inputs.test_push }}
+          PYTHONUNBUFFERED: "1"
         run: |
-          if ! git diff --quiet state.json; then
-            git config user.name "entaleq-watcher"
-            git config user.email "actions@users.noreply.github.com"
-            git commit -am "Update seen meetings"
-            git push
-          fi
+          git config user.name "entaleq-watcher"
+          git config user.email "actions@users.noreply.github.com"
+          python watch.py
